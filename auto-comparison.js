@@ -73,18 +73,20 @@ if(typeof window!=='undefined')(() => {
     if(!mineUrl||!refUrl){status.textContent='請先選擇你的影片和 Federer 參考影片。';return}
     if($('technique').value!=='forehand'){status.textContent='這版自動比較只支援正拍；其他技術尚在開發。';return}
     if(!window.Pose){status.textContent='動作模型載入失敗，請連上網路並重新整理。';return}
-    button.disabled=mineFile.disabled=refFile.disabled=$('technique').disabled=true;output.replaceChildren();let pose;
+    button.disabled=mineFile.disabled=refFile.disabled=$('technique').disabled=true;output.replaceChildren();let analysisPose;
     try{
-      if(typeof stream!=='undefined'&&stream&&typeof stop==='function')stop();
+      if(typeof running!=='undefined'&&running&&typeof stop==='function')stop();
+      if(typeof busy!=='undefined'){for(let i=0;busy&&i<50;i++)await new Promise(resolve=>setTimeout(resolve,100));if(busy)throw Error('先前的鏡頭尚未停止，請再試一次。')}
+      if(typeof pose!=='undefined'&&pose){if(typeof pose.close==='function')await pose.close();pose=null}
       mine.pause();ref.pause();await prepare(mine);await prepare(ref);
-      const holder={current:null};pose=new window.Pose({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/'+f});
-      pose.setOptions({modelComplexity:0,smoothLandmarks:false,minDetectionConfidence:.6,minTrackingConfidence:.6});pose.onResults(r=>{holder.current=r.poseLandmarks||null});
-      const userFrames=await sample(mine,pose,holder,'你的影片');
-      if(typeof pose.reset==='function')await pose.reset();
-      const refFrames=await sample(ref,pose,holder,'Federer 參考影片');
+      const holder={current:null};analysisPose=new window.Pose({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/'+f});
+      analysisPose.setOptions({modelComplexity:0,smoothLandmarks:false,minDetectionConfidence:.6,minTrackingConfidence:.6});analysisPose.onResults(r=>{holder.current=r.poseLandmarks||null});
+      const userFrames=await sample(mine,analysisPose,holder,'你的影片');
+      if(typeof analysisPose.reset==='function')await analysisPose.reset();
+      const refFrames=await sample(ref,analysisPose,holder,'Federer 參考影片');
       const result=window.TwoClipEngine.compare(userFrames,refFrames);show(result);
       if(result.status==='observed'){mine.currentTime=result.mineWindow[0];ref.currentTime=result.referenceWindow[0]}
     }catch(e){status.textContent='無法完成分析：'+(e.message||'請重新選擇影片。')}
-    finally{if(pose&&typeof pose.close==='function')try{await pose.close()}catch(_){}button.disabled=mineFile.disabled=refFile.disabled=$('technique').disabled=false}
+    finally{if(analysisPose&&typeof analysisPose.close==='function')try{await analysisPose.close()}catch(_){}button.disabled=mineFile.disabled=refFile.disabled=$('technique').disabled=false}
   });
 })();
