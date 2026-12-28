@@ -5,6 +5,9 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, 'input', 'Federer_Reference_Beta');
 const MEDIA_EXTENSIONS = new Set(['.mp4','.mov','.m4v','.webm','.avi','.mkv']);
+const FOLDERS=['01_正拍','02_單手反拍','03_反手切球','04_發球/平擊','04_發球/側旋',
+  '04_發球/上旋_Kick','04_發球/種類待確認','05_正拍截擊','06_反拍截擊',
+  '07_接發球','08_步伐與回位','09_我的實拍'];
 
 function options(argv) {
   const out = {};
@@ -52,6 +55,7 @@ function mediaInfo(executable, filename, run=spawnSync) {
 function scan(args, root=ROOT) {
   for (const key of Object.keys(args)) if (key !== '--ffprobe') throw new Error('不支援的參數：'+key);
   fs.mkdirSync(root,{recursive:true});
+  for(const folder of FOLDERS)fs.mkdirSync(path.join(root,folder),{recursive:true});
   const executable=args['--ffprobe'] || 'ffprobe', available=commandAvailable(executable), files=listFiles(root);
   const entries=files.map(filename => ({
     path:path.relative(root,filename).split(path.sep).join('/'), bytes:fs.statSync(filename).size,
@@ -101,4 +105,3 @@ if (require.main === module) {
   } catch(error) { console.error('錯誤：'+error.message);process.exitCode=1; }
 }
 module.exports={fraction,options,mediaInfo,scan};
-
