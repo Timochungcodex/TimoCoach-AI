@@ -1,0 +1,11 @@
+# Local video and derived material can contain private footage or licensed media.
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.[mM]4[vV]
+*.[wW][eE][bB][mM]
+*.[aA][vV][iI]
+*.[mM][kK][vV]
+input/Federer_Reference_Beta/manifest.json
+input/Federer_Reference_Beta/90_本機抽幀/
+input/Federer_Reference_Beta/91_本機骨架/
+
